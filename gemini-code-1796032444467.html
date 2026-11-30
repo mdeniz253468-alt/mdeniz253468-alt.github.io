@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kurumsal Yapılandırma, Sermaye & Mali-Hukuki Analiz Simülatörü</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-alt: #162032;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --border: #334155;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 2rem 1rem 4rem;
+    }
+    .container { max-width: 1120px; margin: 0 auto; }
+    header { margin-bottom: 1.75rem; }
+    header h1 { font-size: 1.85rem; margin-bottom: 0.45rem; }
+    header p { color: var(--muted); max-width: 780px; }
+
+    /* Sekme Navigasyonu */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      margin-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1rem;
+    }
+    .tab-btn {
+      width: auto;
+      padding: 0.65rem 1.15rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { color: var(--text); border-color: var(--accent); }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+    }
+    .card h2 { font-size: 1.12rem; margin-bottom: 1rem; color: var(--accent); }
+    .card h3 { font-size: 0.98rem; margin-bottom: 0.75rem; color: var(--text); }
+    .field { margin-bottom: 0.95rem; }
+    label { display: block; font-size: 0.88rem; color: var(--muted); margin-bottom: 0.35rem; }
+    input, select {
+      width: 100%;
+      padding: 0.58rem 0.75rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.96rem;
+    }
+    input:focus, select:focus { outline: none; border-color: var(--accent); }
+    .btn-primary {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border: none;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #0f172a;
+      font-weight: 700;
+      font-size: 0.98rem;
+      cursor: pointer;
+    }
+    .btn-primary:hover { opacity: 0.92; }
+
+    .stat { margin-bottom: 0.95rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border); }
+    .stat span { display: block; font-size: 0.85rem; color: var(--muted); }
+    .stat strong { font-size: 1.32rem; color: var(--success); }
+
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .badge-ok { background: rgba(34, 197, 94, 0.16); color: var(--success); border: 1px solid rgba(34, 197, 94, 0.35); }
+    .badge-warn { background: rgba(245, 158, 11, 0.16); color: var(--warning); border: 1px solid rgba(245, 158, 11, 0.35); }
+    .badge-danger { background: rgba(239, 68, 68, 0.16); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.35); }
+
+    /* Tablolar */
+    .table-wrap { overflow-x: auto; margin-top: 0.75rem; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      min-width: 720px;
+    }
+    th, td {
+      text-align: left;
+      padding: 0.75rem 0.7rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      background: var(--card-alt);
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 0.84rem;
+    }
+    td input {
+      padding: 0.42rem 0.55rem;
+      font-size: 0.9rem;
+      min-width: 95px;
+    }
+    tr.total-row td {
+      font-weight: 700;
+      background: var(--card-alt);
+      border-top: 2px solid var(--border);
+    }
+
+    /* Check-Up Kartları / Filtre */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+    .filter-bar input { max-width: 320px; }
+    .check-select {
+      padding: 0.38rem 0.5rem;
+      font-size: 0.84rem;
+      min-width: 135px;
+    }
+    .summary-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1rem;
+      padding: 0.85rem 1rem;
+      background: var(--card-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.9rem;
+    }
+    footer {
+      margin-top: 2rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Kurumsal Yapılandırma, Sermaye & Mali-Hukuki Analiz Simülatörü</h1>
+      <p>Şirket türü, mali görünüm, sermaye artırımı pay seyrelmesi ve 10 kritik SMMM–TTK kontrol noktasını tek ekranda inceleyin.</p>
+    </header>
+
+    <nav class="tabs" aria-label="Analiz Modülleri">
+      <button type="button" class="tab-btn active" data-tab="tab-mali">1. Genel Mali Görünüm</button>
+      <button type="button" class="tab-btn" data-tab="tab-sermaye">2. Sermaye & Ortaklık Pay Dengesi</button>
+      <button type="button" class="tab-btn" data-tab="tab-checkup">3. 10 Maddelik Mali-Hukuki Check-Up</button>
+    </nav>
+
+    <!-- MODÜL 1: GENEL MALİ GÖRÜNÜM -->
+    <section id="tab-mali" class="tab-panel active">
+      <div class="grid">
+        <div class="card">
+          <h2>Gelir, Gider & Yapı Parametreleri</h2>
+          <div class="field">
+            <label for="structure">Hukuki / Kurumsal Yapı</label>
+            <select id="structure">
+              <option value="ltd">Limited Şirket (Ltd. Şti.)</option>
+              <option value="as">Anonim Şirket (A.Ş.)</option>
+              <option value="sahis">Şahıs İşletmesi</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="revenue">Yıllık Brüt Gelir / Ciro (TL)</label>
+            <input id="revenue" type="number" value="10000000" min="0" step="100000" />
+          </div>
+          <div class="field">
+            <label for="expenseRatio">Gider / Maliyet Oranı (%)</label>
+            <input id="expenseRatio" type="number" value="65" min="0" max="100" step="1" />
+          </div>
+          <button type="button" class="btn-primary" id="calcBtn">Mali Görünümü Hesapla</button>
+        </div>
+
+        <div class="card">
+          <h2>Özet Mali Görünüm</h2>
+          <div class="stat">
+            <span>Tahmini Yıllık Brüt Kâr</span>
+            <strong id="grossProfit">0 TL</strong>
+          </div>
+          <div class="stat">
+            <span>Tahmini Gider Toplamı</span>
+            <strong id="totalExpenses">0 TL</strong>
+          </div>
+          <div class="stat">
+            <span>Gösterge Vergi / Yapı Katsayısı</span>
+            <strong id="taxIndicator">0 TL</strong>
+          </div>
+          <p id="note" style="font-size: 0.86rem; color: var(--muted);"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODÜL 2: SERMAYE & ORTAKLIK PAY DENGESİ -->
+    <section id="tab-sermaye" class="tab-panel">
+      <div class="grid">
+        <div class="card">
+          <h2>Sermaye Artırımı Parametreleri (2026)</h2>
+          <div class="field">
+            <label for="capType">Şirket Türü (Asgari Sermaye Eşiği)</label>
+            <select id="capType">
+              <option value="ltd" selected>Limited Şirket (Yasal Asgari: 50.000 TL)</option>
+              <option value="as">Anonim Şirket (Yasal Asgari: 250.000 TL)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="curCapital">Mevcut Ödenmiş Sermaye (TL)</label>
+            <input id="curCapital" type="number" value="10000" min="0" step="5000" />
+          </div>
+          <div class="field">
+            <label for="targetCapital">Planlanan Toplam Yeni Sermaye (TL)</label>
+            <input id="targetCapital" type="number" value="500000" min="0" step="10000" />
+          </div>
+          <div class="field">
+            <label for="internalFunds">İç Kaynaklardan Karşılanan Tutar (TL)</label>
+            <input id="internalFunds" type="number" value="350000" min="0" step="10000" />
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Sermaye Uyum & Nakdi İhtiyaç Özeti</h2>
+          <div class="stat">
+            <span>Yasal Asgari Sermaye Hedefi (31.12.2026)</span>
+            <strong id="minCapDisplay">50.000 TL</strong>
+          </div>
+          <div class="stat">
+            <span>Nakdi Taahhüt Gereksinimi</span>
+            <strong id="cashNeedDisplay">140.000 TL</strong>
+          </div>
+          <div class="stat">
+            <span>Asgari Sermaye Uyum Durumu</span>
+            <div id="capComplianceBadge" style="margin-top:0.35rem;"></div>
+          </div>
+          <p id="capBalanceNote" style="font-size: 0.86rem; color: var(--muted);"></p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Ortaklık Payı ve Oy Dengesi Simülasyonu</h2>
+        <p style="font-size:0.88rem; color:var(--muted); margin-bottom:0.75rem;">
+          Mevcut pay oranlarını (%) ve nakdi katılım taahhütlerini (TL) değiştirerek yeni pay oranlarını ve 1/3 veto / %10 azınlık eşiklerini canlı görün.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Ortak Adı / Rolü</th>
+                <th>Mevcut Pay (%)</th>
+                <th>Mevcut Sermaye (TL)</th>
+                <th>İç Kaynak Payı (TL)</th>
+                <th>Nakdi Katılım (TL)</th>
+                <th>Yeni Toplam Pay (TL)</th>
+                <th>Yeni Oran (%)</th>
+                <th>Değişim (Puan)</th>
+                <th>Hukuki Uyarı / Kritik Eşik</th>
+              </tr>
+            </thead>
+            <tbody id="partnersBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODÜL 3: 10 MADDELİK CHECK-UP MATRİSİ -->
+    <section id="tab-checkup" class="tab-panel">
+      <div class="card">
+        <h2>Şirket Yapılandırma & Ortaklık Sözleşmesi Check-Up Matrisi</h2>
+        <p style="font-size:0.88rem; color:var(--muted); margin-bottom:1rem;">
+          Hem Mali Müşavirlik (Bilanço/Vergi) hem Hukuk (TTK/Sözleşme) süzgecinden geçen 10 kritik kontrol noktası.
+        </p>
+
+        <div class="filter-bar">
+          <input type="text" id="checkSearch" placeholder="Başlık, risk veya kanun maddesi ara..." />
+          <div id="checkSummary" style="font-size:0.88rem; color:var(--muted);"></div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:45px;">No</th>
+                <th style="width:180px;">İnceleme Alanı</th>
+                <th>Mali / Vergisel Boyut (SMMM Perspektifi)</th>
+                <th>Hukuki Boyut (TTK & Sözleşme Perspektifi)</th>
+                <th>Olası Risk / Yaptırım</th>
+                <th style="width:155px;">İnceleme Durumu</th>
+              </tr>
+            </thead>
+            <tbody id="checkupBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      Bu simülatör ön analiz ve farkındalık amacıyla hazırlanmıştır. Kesin sermaye artırımı, vergi planlaması ve esas sözleşme tadili işlemleri güncel mevzuat ve şirket bilançosu üzerinden değerlendirilmelidir.
+    </footer>
+  </div>
+
+  <script>
+    const fmtTL = (n) => new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 0 }).format(Math.round(n)) + " TL";
+    const fmtPct = (n) => "%" + n.toFixed(2).replace(".", ",");
+
+    // Sekme Geçişi
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    // MODÜL 1 HESAP
+    function calculateMali() {
+      const structure = document.getElementById("structure").value;
+      const revenue = Math.max(0, Number(document.getElementById("revenue").value) || 0);
+      const ratio = Math.min(100, Math.max(0, Number(document.getElementById("expenseRatio").value) || 0));
+
+      const expenses = revenue * (ratio / 100);
+      const grossProfit = Math.max(0, revenue - expenses);
+      const rate = structure === "as" ? 0.25 : structure === "ltd" ? 0.25 : 0.20;
+      const taxEstimate = grossProfit * rate;
+
+      document.getElementById("grossProfit").textContent = fmtTL(grossProfit);
+      document.getElementById("totalExpenses").textContent = fmtTL(expenses);
+      document.getElementById("taxIndicator").textContent = fmtTL(taxEstimate);
+      document.getElementById("note").textContent =
+        `Seçili yapı (${structure.toUpperCase()}) için simülasyon katsayısı %${Math.round(rate * 100)} olarak uygulandı.`;
+    }
+    document.getElementById("calcBtn").addEventListener("click", calculateMali);
+    calculateMali();
+
+    // MODÜL 2 SERMAYE & ORTAKLIK HESAP
+    const partners = [
+      { name: "Ortak A (Kurucu / Yönetici)", share: 50, cash: 140000 },
+      { name: "Ortak B (Aile Üyesi / Pasif)", share: 30, cash: 0 },
+      { name: "Ortak C (Yeni Yatırımcı / Profesyonel)", share: 20, cash: 0 }
+    ];
+
+    function renderPartnersTable() {
+      const tbody = document.getElementById("partnersBody");
+      tbody.innerHTML = "";
+      partners.forEach((p, idx) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${p.name}</strong></td>
+          <td><input type="number" step="0.1" min="0" max="100" value="${p.share}" data-idx="${idx}" data-field="share" /></td>
+          <td id="p-cur-${idx}">0 TL</td>
+          <td id="p-int-${idx}">0 TL</td>
+          <td><input type="number" step="5000" min="0" value="${p.cash}" data-idx="${idx}" data-field="cash" /></td>
+          <td id="p-tot-${idx}">0 TL</td>
+          <td id="p-newpct-${idx}">%0,00</td>
+          <td id="p-diff-${idx}">0,00</td>
+          <td id="p-warn-${idx}"></td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      const totalTr = document.createElement("tr");
+      totalTr.className = "total-row";
+      totalTr.innerHTML = `
+        <td>TOPLAM</td>
+        <td id="tot-share">%100,00</td>
+        <td id="tot-cur">0 TL</td>
+        <td id="tot-int">0 TL</td>
+        <td id="tot-cash">0 TL</td>
+        <td id="tot-all">0 TL</td>
+        <td id="tot-newpct">%100,00</td>
+        <td id="tot-diff">0,00</td>
+        <td id="tot-status"></td>
+      `;
+      tbody.appendChild(totalTr);
+
+      tbody.querySelectorAll("input").forEach((inp) => {
+        inp.addEventListener("input", (e) => {
+          const idx = Number(e.target.dataset.idx);
+          const field = e.target.dataset.field;
+          partners[idx][field] = Math.max(0, Number(e.target.value) || 0);
+          recalcSermaye();
+        });
+      });
+    }
+
+    function recalcSermaye() {
+      const capType = document.getElementById("capType").value;
+      const minCap = capType === "as" ? 250000 : 50000;
+      const curCap = Math.max(0, Number(document.getElementById("curCapital").value) || 0);
+      const targetCap = Math.max(0, Number(document.getElementById("targetCapital").value) || 0);
+      const intFunds = Math.max(0, Number(document.getElementById("internalFunds").value) || 0);
+
+      const cashNeed = Math.max(0, targetCap - curCap - intFunds);
+      document.getElementById("minCapDisplay").textContent = fmtTL(minCap);
+      document.getElementById("cashNeedDisplay").textContent = fmtTL(cashNeed);
+
+      const badgeWrap = document.getElementById("capComplianceBadge");
+      if (targetCap >= minCap) {
+        badgeWrap.innerHTML = `<span class="badge badge-ok">UYUMLU (Yasal Eşik Aşıldı)</span>`;
+      } else {
+        badgeWrap.innerHTML = `<span class="badge badge-danger">RİSKLİ (Asgari Tutar Altında)</span>`;
+      }
+
+      let sumShare = 0, sumCur = 0, sumInt = 0, sumCash = 0, sumNewTotal = 0;
+      const rows = partners.map((p) => {
+        const ratio = p.share / 100;
+        const mTl = curCap * ratio;
+        const iTl = intFunds * ratio;
+        const totTl = mTl + iTl + p.cash;
+        sumShare += p.share;
+        sumCur += mTl;
+        sumInt += iTl;
+        sumCash += p.cash;
+        sumNewTotal += totTl;
+        return { ...p, mTl, iTl, totTl };
+      });
+
+      rows.forEach((r, idx) => {
+        const newPct = sumNewTotal > 0 ? (r.totTl / sumNewTotal) * 100 : 0;
+        const diff = newPct - r.share;
+
+        document.getElementById(`p-cur-${idx}`).textContent = fmtTL(r.mTl);
+        document.getElementById(`p-int-${idx}`).textContent = fmtTL(r.iTl);
+        document.getElementById(`p-tot-${idx}`).textContent = fmtTL(r.totTl);
+        document.getElementById(`p-newpct-${idx}`).textContent = fmtPct(newPct);
+        document.getElementById(`p-diff-${idx}`).textContent = (diff >= 0 ? "+" : "") + diff.toFixed(2).replace(".", ",") + " puan";
+
+        let warnHtml = `<span class="badge badge-ok">Denge Korunuyor</span>`;
+        if (r.share >= 33.4 && newPct < 33.4) {
+          warnHtml = `<span class="badge badge-danger">DİKKAT: 1/3 Veto Gücü Kaybı!</span>`;
+        } else if (newPct < 10) {
+          warnHtml = `<span class="badge badge-warn">Azınlık Hakları Eşiği Altı</span>`;
+        }
+        document.getElementById(`p-warn-${idx}`).innerHTML = warnHtml;
+      });
+
+      document.getElementById("tot-share").textContent = fmtPct(sumShare);
+      document.getElementById("tot-cur").textContent = fmtTL(sumCur);
+      document.getElementById("tot-int").textContent = fmtTL(sumInt);
+      document.getElementById("tot-cash").textContent = fmtTL(sumCash);
+      document.getElementById("tot-all").textContent = fmtTL(sumNewTotal);
+      document.getElementById("tot-newpct").textContent = sumNewTotal > 0 ? "%100,00" : "%0,00";
+
+      const statusEl = document.getElementById("tot-status");
+      const balanceNote = document.getElementById("capBalanceNote");
+      if (Math.round(sumCash) === Math.round(cashNeed) && Math.round(sumShare) === 100) {
+        statusEl.innerHTML = `<span class="badge badge-ok">Nakdi Taahhüt Dengeli</span>`;
+        balanceNote.textContent = "Ortakların nakdi taahhüt toplamı planlanan sermaye hedefiyle birebir örtüşüyor.";
+      } else {
+        statusEl.innerHTML = `<span class="badge badge-warn">Tutarı / Payı Kontrol Edin</span>`;
+        balanceNote.textContent = `Planlanan nakdi ihtiyaç ${fmtTL(cashNeed)} iken ortakların girdiği toplam nakdi katılım ${fmtTL(sumCash)}.`;
+      }
+    }
+
+    ["capType", "curCapital", "targetCapital", "internalFunds"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", recalcSermaye);
+      document.getElementById(id).addEventListener("change", recalcSermaye);
+    });
+    renderPartnersTable();
+    recalcSermaye();
+
+    // MODÜL 3 CHECK-UP MATRİSİ
+    const checkItems = [
+      { no: 1, area: "Asgari Sermaye Uyumu", mali: "Bilanço özkaynak ve ödenmiş sermaye kalemlerinin yasal sınır kontrolü", hukuk: "31.12.2026'ya kadar esas sözleşme tadili ve ticaret sicil tescili", risk: "Şirketin infisah etmiş (kendiliğinden sona ermiş) sayılması", status: "İncelenecek" },
+      { no: 2, area: "İç Kaynaklardan Sermaye Artırımı", mali: "Enflasyon düzeltmesi farkları, geçmiş yıl kârları ve sermaye yedeklerinin tasnifi", hukuk: "TTK m. 462 uyarınca SMMM/YMM raporu ve genel kurul karar nisabı", risk: "Vergisiz artırım şartlarının ihlali veya tescil reddi", status: "İncelenecek" },
+      { no: 3, area: "Ortaklara Borçlar (331 Hesap)", mali: "331 hesabın sermayeye ilavesinde örtülü sermaye ve transfer fiyatlandırması testi", hukuk: "Alacağın varlığına dair bilirkişi veya SMMM/YMM tespit raporu", risk: "Vergi incelemesinde KKEG ve cezalı tarhiyat riski", status: "İncelenecek" },
+      { no: 4, area: "Rüçhan Hakkı ve Pay Seyrelmesi", mali: "Artırıma katılmayan ortağın özvarlık payındaki reel değer kaybı", hukuk: "Esas sözleşmede rüçhan hakkının sınırlandırılması ve önemli karar nisapları", risk: "Ortağın 1/3 veto gücünü kaybetmesi ve şirket içi dava süreci", status: "İncelenecek" },
+      { no: 5, area: "Hisse Devri ve Değerleme", mali: "Değer artış kazancı (GVK Mük. 80) ve kurumlar vergisi istisna süreleri", hukuk: "Pay defteri kayıtları, noter devir sözleşmesi ve genel kurul onayı", risk: "Yüksek gelir vergisi yükü veya devrin şirkete karşı geçersizliği", status: "İncelenecek" },
+      { no: 6, area: "Kâr Dağıtım Politikası", mali: "Yedek akçe ayırma zorunluluğu ve kâr payı stopaj yükümlülüğü", hukuk: "Ortaklar sözleşmesinde asgari kâr dağıtım oranı ve imtiyazlı paylar", risk: "Aktif-pasif ortak çatışması ve haklı sebeple fesih davaları", status: "İncelenecek" },
+      { no: 7, area: "Temsil, İmza ve Yetki Sınırları", mali: "Banka kredileri, kefalet ve yüksek tutarlı harcamalarda mali limitler", hukuk: "İç yönerge (TTK m. 367/371) ile müşterek/münferit imza yetkisi", risk: "Şirket malvarlığının tek taraflı borçlandırılması", status: "İncelenecek" },
+      { no: 8, area: "Ortaklıktan Çıkma ve Çıkarılma", mali: "Ayrılma akçesinin (gerçek değer) hesaplanma yöntemi ve ödeme takvimi", hukuk: "Esas sözleşmede çıkma/çıkarılma sebepleri ve değerleme formülü", risk: "Şirket nakit akışını kilitleyen yüksek ayrılma akçesi davaları", status: "İncelenecek" },
+      { no: 9, area: "Rekabet Yasağı ve Gizlilik", mali: "Yan şirketlere fatura/hizmet aktarımı ve ticari sırların korunması", hukuk: "TTK rekabet yasağı muafiyetleri ve cezai şart hükümleri", risk: "Müşteri portföyünün ve ticari itibarın erimesi", status: "İncelenecek" },
+      { no: 10, area: "Aile Şirketi & Miras Geçişi", mali: "Veraset ve intikal vergisi yükü ile varlık devir maliyetleri", hukuk: "Pay devri kısıtlamaları, önalım (şufa) hakkı ve aile anayasası uyumu", risk: "Vefat/boşanma halinde istenmeyen üçüncü kişilerin ortaklığa girmesi", status: "İncelenecek" }
+    ];
+
+    function updateCheckSummary() {
+      const done = checkItems.filter((i) => i.status === "Tamamlandı").length;
+      const risk = checkItems.filter((i) => i.status === "Öncelikli Risk").length;
+      document.getElementById("checkSummary").textContent =
+        `Toplam 10 Başlık • Tamamlanan: ${done} • Öncelikli Risk: ${risk}`;
+    }
+
+    function renderCheckup() {
+      const q = document.getElementById("checkSearch").value.trim().toLowerCase();
+      const tbody = document.getElementById("checkupBody");
+      tbody.innerHTML = "";
+
+      checkItems
+        .filter((item) =>
+          !q ||
+          item.area.toLowerCase().includes(q) ||
+          item.mali.toLowerCase().includes(q) ||
+          item.hukuk.toLowerCase().includes(q) ||
+          item.risk.toLowerCase().includes(q)
+        )
+        .forEach((item) => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td><strong>${item.no}</strong></td>
+            <td><strong>${item.area}</strong></td>
+            <td>${item.mali}</td>
+            <td>${item.hukuk}</td>
+            <td style="color:#fca5a5;">${item.risk}</td>
+            <td>
+              <select class="check-select" data-no="${item.no}">
+                <option value="İncelenecek" ${item.status === "İncelenecek" ? "selected" : ""}>İncelenecek</option>
+                <option value="Öncelikli Risk" ${item.status === "Öncelikli Risk" ? "selected" : ""}>Öncelikli Risk</option>
+                <option value="Tamamlandı" ${item.status === "Tamamlandı" ? "selected" : ""}>Tamamlandı</option>
+              </select>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+
+      tbody.querySelectorAll(".check-select").forEach((sel) => {
+        sel.addEventListener("change", (e) => {
+          const no = Number(e.target.dataset.no);
+          const found = checkItems.find((i) => i.no === no);
+          if (found) found.status = e.target.value;
+          updateCheckSummary();
+        });
+      });
+      updateCheckSummary();
+    }
+
+    document.getElementById("checkSearch").addEventListener("input", renderCheckup);
+    renderCheckup();
+  </script>
+</body>
+</html>
